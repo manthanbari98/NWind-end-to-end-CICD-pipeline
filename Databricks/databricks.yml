@@ -1,46 +1,58 @@
-# This is a Declarative Automation Bundle definition for dabtutorials.
-# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+
 bundle:
-  name: dabtutorials
+  name: nwind_dlt
   uuid: 747847d3-dd20-42b3-b493-37aa1a3996ef
 
 include:
   - resources/*.yml
   - resources/*/*.yml
 
-
-# Variable declarations. These variables are assigned in the dev/prod targets below.
 variables:
   catalog:
-    description: The catalog to use
-  schema:
-    description: The schema to use
+    description: Unity Catalog name
+
+  storage_path:
+    description: ADLS Gen2 raw data path
 
 targets:
   dev:
-    # The default target uses 'mode: development' to create a development copy.
-    # - Deployed resources get prefixed with '[dev my_user_name]'
-    # - Any job schedules and triggers are paused by default.
-    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
     mode: development
     default: true
+
     presets:
       name_prefix: dev_${workspace.current_user.short_name}
-      source_linked_deployment: false
+
     workspace:
-      host: https://adb-7405609172747035.15.azuredatabricks.net
+      host: https://adb-7405607235130178.18.azuredatabricks.net
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+      sync_mode: overwrite
+
     variables:
-      catalog: dab_project
-      schema: dev
+      catalog: dlt_project
+      storage_path: abfss://raw@storagedopdev.dfs.core.windows.net/rawdata/
+
+  qa:
+    mode: production
+
+    workspace:
+      host: https://adb-7405607235130178.18.azuredatabricks.net
+      root_path: /Workspace/Users/${workspace.current_user.userName}/QA/.bundle/${bundle.name}/${bundle.target}
+
+    variables:
+      catalog: dlt_project_qa
+      storage_path: abfss://raw@storagedopqa.dfs.core.windows.net/rawdata/
+
   prod:
     mode: production
+
     workspace:
-      host: https://adb-7405609172747035.15.azuredatabricks.net
-      # We explicitly deploy to /Workspace/Users/barimanthan27@gmail.com to make sure we only have a single copy.
-      root_path: /Workspace/Users/barimanthan27@gmail.com/PROD/.bundle/${bundle.name}/${bundle.target}
+      host: https://adb-7405607235130178.18.azuredatabricks.net
+      root_path: /Workspace/Users/barimanthan27@gmail.com/.bundle/${bundle.name}/${bundle.target}
+
     variables:
-      catalog: dab_project
-      schema: prod
+      catalog: dlt_project_prod
+      storage_path: abfss://raw@storagedopprod.dfs.core.windows.net/rawdata/
+
     permissions:
-      - group_name: admins
+      - user_name: barimanthan27@gmail.com
         level: CAN_MANAGE

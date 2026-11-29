@@ -1,0 +1,25 @@
+
+resources:
+  pipelines:
+    nwind_dlt_pipeline:
+      name: nwind_dlt_pipeline
+
+      catalog: ${var.catalog}
+
+      configuration:
+        nwind.catalog: ${var.catalog}
+        nwind.storage_path: ${var.storage_path}
+
+      libraries:
+        - file:
+            path: ../../src/dlt/bronze.py
+        - file:
+            path: ../../src/dlt/silver.py
+        - file:
+            path: ../../src/dlt/gold.py
+
+      serverless: true
+      continuous: false
+      photon: true
+
+      channel: CURRENT
